@@ -1,0 +1,174 @@
+/* ════════════════════════════════════════
+   css/features.css
+   Naye features ka styling
+   ════════════════════════════════════════ */
+
+/* ── Mode Toggle Button ── */
+.mode-toggle {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.mode-toggle:hover { border-color: var(--accent); transform: rotate(20deg); }
+
+/* ── Light Mode ── */
+body.light-mode {
+  --bg-dark:  #f0f4f8;
+  --bg-panel: #ffffff;
+  --bg-card:  #e8eef5;
+  --border:   #c8d4e0;
+  --text:     #1a2d4a;
+  --text-dim: #6a8aaa;
+}
+body.light-mode .leaflet-tile {
+  filter: none;
+}
+body.light-mode::after { display: none; }
+
+/* ── Search Bar ── */
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  left: 8px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px 7px 28px;
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text-dim); }
+
+/* ── Date Filter ── */
+.date-row {
+  display: flex;
+  gap: 8px;
+}
+.date-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.date-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+.date-input {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 6px;
+  color: var(--text);
+  font-size: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.date-input:focus { border-color: var(--accent); }
+
+/* ── Alert System ── */
+.alert-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.alert-btn {
+  width: 100%;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.alert-btn:hover { background: rgba(0,229,255,0.15); }
+
+.alert-result {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 1px;
+  animation: fadeIn 0.3s ease;
+}
+.alert-danger {
+  background: rgba(255,61,113,0.1);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+.alert-warn {
+  background: rgba(255,170,0,0.1);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+}
+.alert-safe {
+  background: rgba(57,255,20,0.1);
+  border: 1px solid var(--safe);
+  color: var(--safe);
+}
+.alert-unknown {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Export Buttons ── */
+.export-btn {
+  width: 100%;
+  background: rgba(255,61,113,0.08);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.export-btn:hover { background: rgba(255,61,113,0.15); transform: translateY(-1px); }
+
+/* ── Search Highlight on Map ── */
+.search-highlight {
+  animation: highlightPulse 2s ease-in-out infinite;
+}
+@keyframes highlightPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}

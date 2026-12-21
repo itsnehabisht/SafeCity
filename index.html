@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SafeCity — Crime Hotspot Visualizer</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Our CSS -->
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/features.css"/>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    <div>
+      <div class="logo-text">SAFE<span>CITY</span></div>
+      <div class="logo-sub">Crime Hotspot Visualizer</div>
+    </div>
+  </div>
+
+  <div class="header-stats">
+    <div class="hstat">
+      <div class="hstat-val" id="totalCrimes">247</div>
+      <div class="hstat-label">Total Incidents</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val danger" id="highZones">8</div>
+      <div class="hstat-label">High Risk Zones</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val warn" id="todayCount">12</div>
+      <div class="hstat-label">Today</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val safe" id="solvedCount">71%</div>
+      <div class="hstat-label">Solved Rate</div>
+    </div>
+  </div>
+
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    LIVE MONITORING
+  </div>
+
+  <!-- Dark/Light Mode Toggle -->
+  <button class="mode-toggle" id="modeToggle" onclick="toggleMode()" title="Toggle Light/Dark Mode">
+    🌙
+  </button>
+</header>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- Search Bar -->
+    <div class="panel-section">
+      <div class="panel-title">// Search Zone</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Zone ya crime type..." oninput="handleSearch(this.value)"/>
+      </div>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="panel-section">
+      <div class="panel-title">// Date Filter</div>
+      <div class="date-row">
+        <div class="date-group">
+          <label class="date-label">From</label>
+          <input type="date" id="dateFrom" class="date-input" value="2024-01-01" onchange="applyFilters()"/>
+        </div>
+        <div class="date-group">
+          <label class="date-label">To</label>
+          <input type="date" id="dateTo" class="date-input" value="2024-03-31" onchange="applyFilters()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crime Type Filter -->
+    <div class="panel-section">
+      <div class="panel-title">// Crime Type Filter</div>
+      <div class="filter-grid">
+        <button class="filter-btn active" onclick="filterCrime('all', this)">
+          <i class="fa fa-globe"></i> All
+        </button>
+        <button class="filter-btn" onclick="filterCrime('theft', this)">
+          <i class="fa fa-bag-shopping"></i> Theft
+        </button>
+        <button class="filter-btn" onclick="filterCrime('assault', this)">
+          <i class="fa fa-person-falling-burst"></i> Assault
+        </button>
+        <button class="filter-btn" onclick="filterCrime('robbery', this)">
+          <i class="fa fa-mask"></i> Robbery
+        </button>
+        <button class="filter-btn" onclick="filterCrime('vandalism', this)">
+          <i class="fa fa-hammer"></i> Vandalism
+        </button>
+        <button class="filter-btn" onclick="filterCrime('fraud', this)">
+          <i class="fa fa-file-circle-xmark"></i> Fraud
+        </button>
+      </div>
+    </div>
+
+    <!-- Time Range -->
+    <div class="panel-section">
+      <div class="panel-title">// Time Range</div>
+      <div class="time-btns">
+        <button class="time-btn" onclick="timeFilter('night', this)">Night</button>
+        <button class="time-btn" onclick="timeFilter('morning', this)">Morning</button>
+        <button class="time-btn" onclick="timeFilter('evening', this)">Evening</button>
+        <button class="time-btn active" onclick="timeFilter('all', this)">All Day</button>
+      </div>
+    </div>
+
+    <!-- Alert System -->
+    <div class="panel-section">
+      <div class="panel-title">// Area Alert System</div>
+      <div class="alert-wrap">
+        <input type="text" id="alertZone" class="search-input" placeholder="Apna area daalo..." />
+        <button class="alert-btn" onclick="checkAreaSafety()">Check Safety</button>
+      </div>
+      <div id="alertResult" class="alert-result" style="display:none"></div>
+    </div>
+
+    <!-- Top Hotspot Zones -->
+    <div class="panel-section">
+      <div class="panel-title">// Top Hotspot Zones</div>
+      <div class="zone-list" id="zoneList"></div>
+    </div>
+
+    <!-- Safety Meter -->
+    <div class="panel-section">
+      <div class="panel-title">// City Safety Score</div>
+      <div class="safety-meter">
+        <div class="meter-circle">
+          <svg class="meter-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle class="meter-bg" cx="50" cy="50" r="40"/>
+            <circle class="meter-fill" id="meterFill" cx="50" cy="50" r="40"
+              stroke="#ffaa00"
+              stroke-dasharray="150 251"
+              stroke-dashoffset="0"/>
+          </svg>
+          <div class="meter-value warn" id="meterVal">60</div>
+        </div>
+        <div class="meter-label">Safety Index</div>
+        <div class="meter-sublabel warn">MODERATE</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MAP -->
+  <div id="map"></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- Monthly trend bar chart -->
+    <div class="panel-section">
+      <div class="panel-title">// Monthly Trend</div>
+      <div class="chart-wrap" id="barChart"></div>
+    </div>
+
+    <!-- Crime breakdown pie -->
+    <div class="panel-section">
+      <div class="panel-title">// Crime Breakdown</div>
+      <div class="pie-wrap">
+        <canvas id="pieChart" width="100" height="100"></canvas>
+        <div class="pie-legend" id="pieLegend"></div>
+      </div>
+    </div>
+
+    <!-- Recent Incidents -->
+    <div class="panel-section">
+      <div class="panel-title">// Recent Incidents</div>
+      <div class="incident-list" id="incidentList"></div>
+    </div>
+
+    <!-- Export Button -->
+    <div class="panel-section">
+      <div class="panel-title">// Export Data</div>
+      <button class="export-btn" onclick="exportCSV()">
+        📥 Download CSV Report
+      </button>
+      <button class="export-btn" style="margin-top:6px; background: rgba(57,255,20,0.1); border-color: #39ff14; color:#39ff14" onclick="exportJSON()">
+        📋 Download JSON
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<!-- Leaflet Heatmap Plugin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+
+<!-- Our JS files -->
+<script src="data/crimeData.js"></script>
+<script src="js/map.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/features.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
